@@ -1,6 +1,0 @@
-# Python 3.10 used for executed analysis; package versions from current environment.
-numpy==1.26.0
-scipy==1.15.3
-pandas==2.3.3
-tifffile==2025.5.10
-matplotlib==3.10.6
