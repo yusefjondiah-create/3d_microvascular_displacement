@@ -7,7 +7,7 @@ This repository contains the final code used to register longitudinal vascular i
 ## Repository contents
 
 - `final_used_codes/`: the 11 original Python scripts and the registration-review notebook, preserved byte for byte with their original filenames.
-- `analysis/`: the current downstream analysis and Figure 5 workflow, with only its required helper scripts and saved analysis dependency list. The `revision_v3` name and helper locations are retained because the scripts use these relative paths.
+- `analysis/`: the current downstream analysis and Figure 5 workflow, with only its required helper scripts and saved analysis dependency list. The current analysis is `revision_v4_matched_calibration`; `revision_v3` is retained as a historical comparison required by the correction summary. Relative helper locations are preserved.
 
 Earlier figure revisions, manuscript-editing utilities, duplicate code collections, and bundled third-party libraries are omitted. Image data, trained classifiers, numerical source tables, and generated results are external to this code repository.
 
@@ -40,33 +40,28 @@ Keep the final scripts together so the batch controller can find `03_distance_fi
 
 ## Current downstream analysis
 
-`analysis/workflow.py` is retained as an imported statistical helper for the current scripts. Its standalone entry point belongs to the historical workflow; use the current runner below for the included analysis. It is not a one-command pipeline from segmented images.
+The current analysis is `analysis/revision_v4_matched_calibration/`. It supersedes revision v3 for Jacobian category limits, percentages, tests and Figure 5. The code and saved calibration/settings are copied unchanged from that revision. `analysis/workflow.py` supplies imported statistical helpers; its standalone historical pipeline is not the current entry point.
 
-Populate `analysis/revision_v3/` with the study's saved analysis inputs before running:
+Before running, supply the saved study inputs in the current revision folder: `roi_source.csv`, `statistical_results.csv`, `jacobian_histograms_roi.csv`, `T_roi_source.csv`, `T_histograms.csv`, `combined_figure_dice_roi_source.csv`, `combined_figure_dice_summary.csv`, `input_manifest.csv`, and any volume source tables used by the analysis. The correction summary also reads `analysis/revision_v3/roi_source.csv` as its historical comparator. These tables are external to this package.
 
-- `roi_source.csv`, `statistical_results.csv`, `jacobian_histograms_roi.csv`;
-- `T_roi_source.csv`, `T_histograms.csv`;
-- `combined_figure_dice_roi_source.csv`, `combined_figure_dice_summary.csv`;
-- `segmented_vessel_volume_source.csv`, `tracked_domain_volume_source.csv` for the volume supplement;
-- `analysis_settings.json`, `input_manifest.csv`, and `recalculation_verification.csv`.
-
-Set `input_manifest.csv` filepaths to the registration directories containing `summary.json`. Full recalculation additionally reads `combined_displacement_dx_um.tif`, `combined_displacement_dy_um.tif`, `combined_displacement_dz_um.tif`, and `vessel_support_mask.tif`. These inputs are not included. The runner assumes previously prepared study tables and cached histograms; it does not initialize them from new registrations.
+Configure the ground-truth and synthetic-registration paths in `calibrate_matched_sigma22.py`, and the registration directory paths in `input_manifest.csv`. Calibration additionally requires the external ground-truth vector/magnitude/Jacobian NIfTI files and nibabel. Each real-data registration directory must contain `summary.json`, the three `combined_displacement_d[x/y/z]_um.tif` component files, and `vessel_support_mask.tif`.
 
 ```bash
-python analysis/revision_v3/run_revision_v3.py plot
-python analysis/revision_v3/run_revision_v3.py all
+python -m pip install nibabel
+python analysis/revision_v4_matched_calibration/run_matched_revision.py
 ```
 
-`plot` regenerates statistical tables, the main figure, the volume supplement, Results text, and verification outputs. `all` first recalculates Jacobian category measurements from saved fields and checks them against existing ROI mean Jacobians. Both modes write to the analysis folder. Main outputs are `figure5_main.png/.svg` and `supplement_volume.png/.svg`.
+This runner recalibrates the synthetic recovery-error limits, recalculates real-data categories, prepares tables, performs statistical analyses, generates the main figure, and writes the correction summary. It writes within the current analysis folder and assumes previously prepared study tables and cached histograms. It does not initialize analysis inputs from new registrations. The optional volume plotting script remains in the historical revision-v3 folder.
 
 ## Analysis interpretation
 
-Residual displacement and combined displacement have distinct roles. Standard displacement measurements describe residual nonrigid motion; the current revision-v3 Jacobian recalculation uses the full combined vector field. Displacement components are physical XYZ quantities, while TIFF arrays use ZYX ordering.
+Residual displacement and combined displacement have distinct roles. Standard displacement measurements describe residual nonrigid motion; the current matched-calibration Jacobian recalculation uses the full combined vector field. Displacement components are physical XYZ quantities, while TIFF arrays use ZYX ordering.
 
-For the current Jacobian analysis, displacement components are Gaussian-smoothed at sigma = 22 micrometres before calculating the determinant. Analysis uses finite positive Jacobians within vessel support and a one-voxel interior. Compression is J < 0.9694639801979065; expansion is J > 1.1318370819091796; intermediate values are labelled no detectable change. These retained limits came from an older scalar-Jacobian smoothing calibration, so their application here and nominal benchmark comparisons are exploratory.
+For the current Jacobian analysis, displacement components are Gaussian-smoothed at sigma = 22 micrometres before calculating the determinant. Analysis uses finite positive Jacobians within vessel support and a one-voxel interior. Ground-truth and recovered synthetic displacement fields undergo the same component smoothing at sigma = 22 micrometres before the same Jacobian calculation, using nearest Gaussian boundary handling and a one-voxel interior. The supported-region calibration uses 2,653,625 paired voxels. Its recovered-minus-ground-truth error quantiles give compression at J < 0.9487271547317505 and expansion at J > 1.0822171092033386; intermediate values are labelled no detectable change. These are matched synthetic recovery-error limits. Nominal benchmark comparisons remain exploratory because synthetic recovery-error quantiles do not establish repeat-acquisition false-positive rates or confidence intervals for biological changes. The older 0.969464/1.131837 limits belong to revision v3 and are superseded here.
 
 The analysis reports Dice overlap, displacement, Jacobian distributions and categories, and T: direct D1-D4 displacement magnitude minus the root-sum-square of consecutive magnitudes evaluated at tracked corresponding locations. Negative T does not establish random motion. ROIs are nested within mice; ROI-level inference is exploratory, with mouse-level sensitivity analyses. Voxels are not independent biological replicates.
 
 ## Availability and reproduction
 
 This is a curated archive of the code used, ready to upload as a GitHub folder. Code copies were checked against their source files using SHA-256. Full numerical reproduction has not been tested from this folder and requires the external inputs and configured local paths described above. No license has been assigned in this package; reuse terms remain to be specified by the authors/institution.
+

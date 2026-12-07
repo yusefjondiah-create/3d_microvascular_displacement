@@ -1,0 +1,37 @@
+{
+  "sigma_um": 22,
+  "smoothing": "displacement components before determinant",
+  "boundary": "nearest",
+  "dtype": "float32 smoothing, float64 derivatives, float32 determinant",
+  "field_source": "combined rigid + non-rigid displacement",
+  "GT_convention": "ed",
+  "border_voxels": 1,
+  "primary_calibration_region": "supported",
+  "moving_threshold_um": 0.25,
+  "thresholds": {
+    "supported": {
+      "error_q025": -0.05127284526824951,
+      "error_q975": 0.08221710920333858,
+      "compression_limit": 0.9487271547317505,
+      "expansion_limit": 1.0822171092033386,
+      "n": 2653625
+    },
+    "moving": {
+      "error_q025": -0.0608401745557785,
+      "error_q975": 0.1100367277860641,
+      "compression_limit": 0.9391598254442215,
+      "expansion_limit": 1.110036727786064,
+      "n": 907419
+    },
+    "stationary": {
+      "error_q025": -0.015222296118736267,
+      "error_q975": 0.016594886779785156,
+      "compression_limit": 0.9847777038812637,
+      "expansion_limit": 1.0165948867797852,
+      "n": 1746206
+    }
+  },
+  "registration_root": "\\\\smb-d01-1b.nas-d01-1b.amc.nl\\AHSData_L$\\divh\\BMEPH\\Ed\\YUSEF\\Research_Work\\04_Method_Window\\final_run_grtr\\subject2",
+  "GT_root": "R:\\Phelo Nasralla\\isometric_tiffs\\MagnGlassLargeSymmetric\\Ground_Truth",
+  "interpretation": "Matched synthetic recovery-error limits; not an empirical repeat-acquisition null/FPR calibration. Sigma22 held fixed from user selection; no new scale optimization."
+}

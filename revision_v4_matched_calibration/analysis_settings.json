@@ -1,0 +1,20 @@
+{
+  "sigma_um": 22,
+  "smooth_components": true,
+  "boundary": "nearest",
+  "jacobian_field": "full combined displacement; same as revision v2",
+  "border_voxels": 1,
+  "limits": {
+    "compression_limit_J": 0.9487271547317505,
+    "expansion_limit_J": 1.0822171092033386,
+    "error_q2_5": -0.05127284526824951,
+    "error_q97_5": 0.08221710920333858
+  },
+  "calibration_choice": "Matched displacement-component smoothing; sigma22 held fixed; supported-region recovery-error quantiles",
+  "calibration_processing_matches": true,
+  "primary_unit": "ROI",
+  "n_rois": 8,
+  "n_mice": 5,
+  "T_display": "mean +/- SD only; median retained in source tables",
+  "selected_histogram_ROI": "window1_01753_14438__ROI_2"
+}
