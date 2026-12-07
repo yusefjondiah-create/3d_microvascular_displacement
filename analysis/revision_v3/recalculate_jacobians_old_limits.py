@@ -1,0 +1,9 @@
+﻿from pathlib import Path
+import sys,importlib.util,json
+import numpy as np,pandas as pd,tifffile
+P=Path(__file__).resolve().parent; sp=importlib.util.spec_from_file_location('gt_sweep',P/'provenance/00_jacobian_physical_smoothing_sweep.py'); g=importlib.util.module_from_spec(sp); sys.modules[sp.name]=g; sp.loader.exec_module(g)
+settings=json.loads((P/'analysis_settings.json').read_text()); lo=settings['limits']['compression_limit_J']; hi=settings['limits']['expansion_limit_J']; manifest=pd.read_csv(P/'input_manifest.csv'); D=pd.read_csv(P/'roi_source.csv'); checks=[]
+for r in manifest.itertuples():
+ folder=Path(r.filepath); m=json.loads((folder/'summary.json').read_text()); u={v:tifffile.imread(folder/('combined_displacement_'+v+'_um.tif')) for v in ['dx','dy','dz']}; j=g.jacobian_from_field(g.smooth_field(u,22,np.asarray(m['registration_grid_spacing_xyz_um'])),np.asarray(m['registration_grid_spacing_xyz_um'])); mask=(tifffile.imread(folder/'vessel_support_mask.tif')>0)&g.interior_mask(j.shape)&np.isfinite(j)&(j>0); values=j[mask].astype(float); ix=D.index[(D.roi_id==r.roi_id)&(D.comparison==r.comparison)][0]; err=abs(values.mean()-D.loc[ix,'jacobian_mean']); assert err<1e-10
+ D.loc[ix,'illustrative_compression_percent']=np.mean(values<lo)*100; D.loc[ix,'illustrative_middle_percent']=np.mean((values>=lo)&(values<=hi))*100; D.loc[ix,'illustrative_expansion_percent']=np.mean(values>hi)*100; D.loc[ix,'illustrative_outside_percent']=D.loc[ix,'illustrative_compression_percent']+D.loc[ix,'illustrative_expansion_percent']; checks.append(dict(roi_id=r.roi_id,comparison=r.comparison,n=len(values),recomputed_mean_J=values.mean(),previous_mean_difference=err)); print('Sigma22 components -> J -> old limits:',r.roi_id,r.comparison,flush=True)
+D.to_csv(P/'roi_source.csv',index=False); pd.DataFrame(checks).to_csv(P/'recalculation_verification.csv',index=False)
