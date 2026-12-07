@@ -61,7 +61,4 @@ For the current Jacobian analysis, displacement components are Gaussian-smoothed
 
 The analysis reports Dice overlap, displacement, Jacobian distributions and categories, and T: direct D1-D4 displacement magnitude minus the root-sum-square of consecutive magnitudes evaluated at tracked corresponding locations. Negative T does not establish random motion. ROIs are nested within mice; ROI-level inference is exploratory, with mouse-level sensitivity analyses. Voxels are not independent biological replicates.
 
-## Availability and reproduction
-
-This is a curated archive of the code used, ready to upload as a GitHub folder. Code copies were checked against their source files using SHA-256. Full numerical reproduction has not been tested from this folder and requires the external inputs and configured local paths described above. No license has been assigned in this package; reuse terms remain to be specified by the authors/institution.
 
